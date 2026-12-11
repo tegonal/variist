@@ -22,7 +22,7 @@ sourceOnce "$dir_of_github_commons/gt/pull-hook-functions.sh"
 sourceOnce "$dir_of_tegonal_scripts/utility/parse-fn-args.sh"
 
 function pull_hook_before() {
-		local _currentTag _tag source _target
+	local _currentTag _tag source _target
 	# shellcheck disable=SC2034   # is passed to parseFnArgs by name
 	local -ra params=(_currentTag _tag source _target)
 	parseFnArgs params "$@"
@@ -30,4 +30,3 @@ function pull_hook_before() {
 	replaceTegonalGhCommonsPlaceholders_Tegonal "$source" "Variist" "$VARIIST_LATEST_VERSION" "variist"
 }
 pull_hook_before "$@"
-
