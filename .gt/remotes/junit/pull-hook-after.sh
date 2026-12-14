@@ -1,12 +1,29 @@
 #!/usr/bin/env bash
-set -eu -o pipefail
+#
+#    __                          __
+#   / /____ ___ ____  ___  ___ _/ /       This script is provided to you by https://github.com/tegonal/scripts
+#  / __/ -_) _ `/ _ \/ _ \/ _ `/ /        It is licensed under Apache License 2.0
+#  \__/\__/\_, /\___/_//_/\_,_/_/         Please report bugs and contribute back your improvements
+#         /___/
+#                                         Version: v1.2.0-SNAPSHOT
+#
+###################################
+set -euo pipefail
+shopt -s inherit_errexit || { echo >&2 "ERROR: inherit_errexit requires bash version >=4.4" && exit 1; }
+unset CDPATH
 
-function gt_pullHook_junit_before() {
-	: # no op, nothing to do
-}
+if ! [[ -v scriptsDir ]]; then
+	scriptsDir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" >/dev/null && pwd 2>/dev/null)/../../../scripts"
+	readonly scriptsDir
+fi
+source "$scriptsDir/dirs.source.sh"
+sourceOnce "$dir_of_tegonal_scripts/utility/parse-fn-args.sh"
 
-function gt_pullHook_junit_after() {
-	local -r _tag=$1 _source=$2 target=$3
+function pull_hook_after() {
+	local _currentTag _tag _source target
+	# shellcheck disable=SC2034   # is passed to parseFnArgs by name
+	local -ra params=(_currentTag _tag _source target)
+	parseFnArgs params "$@" || return $?
 
 	if [[ $target =~ .*/CollectionUtils.java ]]; then
 		perl -0777 -i \
@@ -110,3 +127,5 @@ function gt_pullHook_junit_after() {
 		-pe 's/\npublic ((?:final)? class (?:ClassNamePatternFilterUtils|ExceptionUtils|UnrecoverableExceptions))/\n$1/g;' \
 		"$target" || return $?
 }
+
+pull_hook_after "$@"
