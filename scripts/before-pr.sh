@@ -15,16 +15,16 @@ unset CDPATH
 if ! [[ -v scriptsDir ]]; then
 	scriptsDir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" >/dev/null && pwd 2>/dev/null)"
 	readonly scriptsDir
+	source "$scriptsDir/dirs.source.sh"
 fi
-source "$scriptsDir/dirs.source.sh"
 sourceOnce "$scriptsDir/cleanup-on-push-to-main.sh"
 sourceOnce "$scriptsDir/run-shellcheck.sh"
 
 function beforePr() {
 	# using && because this function is used on the left side of an || in releaseFiles
 	# this way we still have fail fast behaviour and don't mask/hide a non-zero exit code
-	customRunShellcheck &&
-		cleanupOnPushToMain
+	cleanupOnPushToMain && echo " " &&
+		customRunShellcheck
 }
 
 ${__SOURCED__:+return}
